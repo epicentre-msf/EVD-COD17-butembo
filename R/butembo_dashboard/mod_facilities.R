@@ -342,8 +342,8 @@ mod_facilities_server <- function(
         mapgl::add_line_layer(
           id = "adm2_line",
           source = "adm2",
-          line_color = "#333333",
-          line_width = 1.8
+          line_color = ZS_BORDER_COL,
+          line_width = zs_border_width()
         )
 
       if (nrow(pts) == 0) {
@@ -398,8 +398,8 @@ mod_facilities_server <- function(
         mapgl::add_line_layer(
           id = "adm2_line",
           source = "adm2",
-          line_color = "#333333",
-          line_width = 1.8
+          line_color = ZS_BORDER_COL,
+          line_width = zs_border_width()
         ) |>
         mapgl::add_flowmap(
           id = "hf_flows",

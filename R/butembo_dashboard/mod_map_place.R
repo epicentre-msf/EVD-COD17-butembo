@@ -8,6 +8,8 @@
 
 BOUNDARY_LEVELS <- c("Province", "Zone de santé", "Aire de santé")
 MAP_BUBBLE_COL <- "#c10000"
+# health zone outlines, shared with the facilities maps (mod_facilities.R)
+ZS_BORDER_COL <- "#000000"
 SITE_PIN_ID <- "site_pin"
 SITE_PIN_PNG <- "www/img/site_pin.png"
 SITE_PIN_H <- 40
@@ -107,6 +109,12 @@ mod_map_place_server <- function(
       }
     }
 
+    # health zone boundaries are the same sf whichever location type is used
+    zs_layer <- geo_data_notif[[
+      which(purrr::map_chr(geo_data_notif, "layer_name") == "Zone de santé")[1]
+    ]]
+    zs_outline <- sf::st_sf(geometry = sf::st_geometry(zs_layer$sf))
+
     active_geo <- reactive({
       lvl <- input$level %||% "Aire de santé"
       loc <- input$location_type %||% "notif"
@@ -196,6 +204,15 @@ mod_map_place_server <- function(
           line_color = ls$color,
           line_width = ls$width,
           line_opacity = ls$opacity
+        ) |>
+        # health zone outlines: static, shown on top of whatever level is active
+        mapgl::add_source(id = "zs_src", data = zs_outline) |>
+        mapgl::add_line_layer(
+          id = "zs_border",
+          source = "zs_src",
+          line_color = ZS_BORDER_COL,
+          line_width = zs_border_width(),
+          line_opacity = 1
         ) |>
         mapgl::add_line_layer(
           id = "geo_hl",
@@ -447,6 +464,8 @@ bubble_radius_px <- function(value, m) {
 zoom_interp <- function(...) {
   c(list("interpolate", list("linear"), list("zoom")), list(...))
 }
+
+zs_border_width <- function() zoom_interp(5, 0.8, 8, 1.4, 11, 2)
 
 admin_line_style <- function(level_idx) {
   styles <- list(
