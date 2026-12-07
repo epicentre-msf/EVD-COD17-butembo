@@ -414,13 +414,13 @@ dupes_path <- fs::path(
   local_dupes_dir,
   glue::glue("{CONFIG$export_prefix}_pid_duplicates__{time_write}.xlsx")
 )
-dupes_id |>
-  arrange(pid) |>
-  qxl::qxl(
-    file = dupes_path,
-    group = "pid",
-    filter = TRUE
-  )
+# dupes_id |>
+#   arrange(pid) |>
+#   qxl::qxl(
+#     file = dupes_path,
+#     group = "pid",
+#     filter = TRUE
+#   )
 
 #* III. TRANSMISSION ---------------------------------------------
 transmission_events <- ll_narr_clean |>

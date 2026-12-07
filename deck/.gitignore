@@ -1,0 +1,13 @@
+.quarto/
+*_files/
+*.html
+
+/.quarto/
+**/*.quarto_ipynb
+!logos.html
+
+# not published (public repo): photos, figures, data and generated numbers
+img/
+data/
+_butembo-stats.yml
+.DS_Store

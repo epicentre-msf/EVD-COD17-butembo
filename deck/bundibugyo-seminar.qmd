@@ -1,0 +1,920 @@
+---
+title: "2026 Bundibugyo outbreak in DRC"
+subtitle: "Insights from the field"
+author: "Hugo Soubrier"
+date: B-IDDE | 2026-12-09
+date-format: "D MMMM YYYY"
+bibliography: references.bib
+csl: the-lancet.csl
+metadata-files:
+  - _butembo-stats.yml # numbers from R/adhoc/butembo-stats.R
+link-citations: true
+title-slide-attributes:
+  data-state: title-state
+  data-background-image: img/butembo-pics/kivu-1.jpg
+  data-background-size: cover
+  data-background-position: 70% 75%
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    width: 1600
+    height: 900
+    margin: 0.08
+    center: false
+    slide-number: c/t
+    footer: "B-IDDE seminar · 9 December 2026"
+    transition: fade
+    transition-speed: fast
+    controls: false
+    progress: true
+    hash: true
+    embed-resources: false
+    preview-links: auto
+    include-in-header: logos.html
+---
+
+## I. Epidemiological situation {.section-slide}
+
+::: {.section-text}
+[I]{.section-num}
+
+[Epidemiological situation]{.section-title}
+
+<ul class="section-toc">
+<li><span>1</span>Global situation</li>
+<li><span>2</span>Butembo situation</li>
+</ul>
+:::
+
+::: {.section-img}
+![](img/butembo-pics/MSF388582_Medium.jpg)
+:::
+
+## [I.1 · Global situation]{.kicker} A large outbreak, detected late
+
+::: {.stats}
+::: {.stat}
+[12,758]{.stat-value}
+[confirmed cases]{.stat-label}
+:::
+::: {.stat}
+[6,332]{.stat-value}
+[deaths]{.stat-label}
+:::
+::: {.stat}
+[49.6%]{.stat-value}
+[CFR]{.stat-label}
+:::
+::: {.stat}
+[3,596]{.stat-value}
+[recovered]{.stat-label}
+:::
+:::
+
+[Data as of 27 November 2026 · Source: INSP[@INSP2026]]{.stat-source}
+
+<!-- calibrated timeline: --pos = day-of-year / 365; --lvl = label height (5 = highest) -->
+::: {.timeline .tl-scaled}
+::: {.tl-span style="left: 0%; width: 24.66%;"}
+:::
+::: {.tl-item style="--pos: 0%; --lvl: 1;"}
+[Jan – Mar 2026]{.tl-date}
+[tMRCA and early reports[@Mbala-virological2026]]{.tl-text}
+:::
+::: {.tl-item style="--pos: 30.96%; --lvl: 5;"}
+[24 Apr 2026]{.tl-date}
+[Earliest documented symptom onset[@akem2026]]{.tl-text}
+:::
+::: {.tl-item style="--pos: 33.97%; --lvl: 4;"}
+[5 May 2026]{.tl-date}
+[First alerts]{.tl-text}
+:::
+::: {.tl-item .tl-tbc style="--pos: 35.34%; --lvl: 3;"}
+[DD Mon 2026]{.tl-date}
+[Notification]{.tl-text}
+:::
+::: {.tl-item style="--pos: 36.71%; --lvl: 2;"}
+[15 May 2026]{.tl-date}
+[Outbreak officially declared[@akem2026]]{.tl-text}
+:::
+::: {.tl-item style="--pos: 37.26%; --lvl: 1;"}
+[17 May 2026]{.tl-date}
+[WHO declares a PHEIC[@akem2026]]{.tl-text}
+:::
+::: {.tl-item style="--pos: 81.37%; --lvl: 1;"}
+[25 Oct 2026]{.tl-date}
+[10,000 cases reached[@INSP2026]]{.tl-text}
+:::
+::: {.tl-months}
+[Jan]{style="left: 0%;"}
+[Feb]{style="left: 8.49%;"}
+[Mar]{style="left: 16.16%;"}
+[Apr]{style="left: 24.66%;"}
+[May]{style="left: 32.88%;"}
+[Jun]{style="left: 41.37%;"}
+[Jul]{style="left: 49.59%;"}
+[Aug]{style="left: 58.08%;"}
+[Sep]{style="left: 66.58%;"}
+[Oct]{style="left: 74.79%;"}
+[Nov]{style="left: 83.29%;"}
+[Dec]{style="left: 91.51%;"}
+:::
+:::
+
+::: {.notes}
+:::
+
+## [I.1 · Global situation]{.kicker} Fast growth, wide geographical spread
+
+::: {.columns}
+::: {.column width="44%"}
+### Fast growth
+
+::: {.growth-figs}
+![](img/ebola_epicurves_declaration_20261207.png)
+
+![](img/ebola_trajectories_declaration_20261207.png)
+
+[Confirmed and probable cases · West Africa: WHO Patient Database]{.fig-caption}
+:::
+:::
+
+::: {.column width="1%"}
+:::
+
+::: {.column width="55%"}
+### Geographical expansion
+
+<!-- built by R/adhoc/global-overview.R -->
+![](img/map-east-zoom.png){style="display: block; height: 640px; width: auto; max-width: none; max-height: none; margin: 0;"}
+:::
+:::
+
+::: {.notes}
+:::
+
+## [I.1 · Global situation]{.kicker} No real slowdown — the epidemic is moving south
+
+::: {.fig-center style="width: 62%;"}
+<!-- interactive weekly map: data from R/adhoc/global-overview.R -->
+```{=html}
+<div class="hzmap"></div>
+<script src="data/hz-weekly.js"></script>
+<script src="js/hz-weekly-map.js"></script>
+```
+
+[Notified cases by health zone, week by week · Source: MoH aggregated data]{.fig-caption}
+:::
+
+::: {.notes}
+:::
+
+## [I.2 · Butembo situation]{.kicker} Butembo: a large city in a fragile context
+
+::: {.columns}
+::: {.column width="61%"}
+<!-- photo cropped wide: town and main road -->
+![](img/butembo-pics/butembo-1.jpg){style="height: 350px; width: 100%; margin: 0; object-fit: cover; object-position: 50% 85%;"}
+
+[Butembo · Photo: Paul Lorgerie]{.fig-caption}
+
+::: {.points-row}
+::: {.point}
+[A major urban centre]{.point-head}
+
+- Commercial hub of North Kivu
+- ~2,000,000 inhabitants
+- Large private healthcare sector
+:::
+
+::: {.point}
+[Population on the move]{.point-head}
+
+- Displacement from the south, driven by the M23 conflict
+- Population flux with the north, driven by gold mining and agriculture
+:::
+
+::: {.point}
+[Two urban health zones]{.point-head}
+
+- Strongly connected to surrounding rural health zones, including Musienene
+:::
+
+::: {.point}
+[Insecurity all around]{.point-head}
+
+- Surrounded by armed groups
+- Limited access and movement
+:::
+
+::: {.point}
+[An Ebola hotspot]{.point-head}
+
+- 10^th^ (2018–20)
+- 12^th^ (2021)
+- 13^th^ (2021)
+- 15^th^ (2022)
+:::
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="37%"}
+<!-- map: R/adhoc/butembo-map.R; spans the full content height -->
+![](img/map-butembo-region.png){style="display: block; height: 640px; width: auto; max-width: none; max-height: none; margin: 0 0 0 auto;"}
+
+[Bunia–Goma corridor · Hatched: approximated health zones reported under AFC/M23 control · Roads, lakes: © OpenStreetMap contributors]{.fig-caption style="text-align: right;"}
+:::
+:::
+
+::: {.notes}
+:::
+
+## [I.2 · Butembo situation]{.kicker} Butembo: Amplifying and redistributing the epidemic
+
+::: {.phases .patterns}
+::: {.phase}
+[Importations]{.phase-head}
+
+[Early outbreak]{.phase-date}
+
+- First cases notified mid-May 2026
+- Mostly imported from **Ituri**
+- Men aged **20–40**: miners, traders, people returning home
+
+[Now]{.phase-date}
+
+- More recent importations from **Beni** and Ituri (Mandima)
+:::
+
+::: {.phase}
+[Local nosocomial transmission]{.phase-head}
+
+- First locally acquired infections concentrated in **children under 5** and their **mothers**
+- **{{< meta butembo.nosocomial_pct >}}** of infections with an identified source ({{< meta butembo.n_nosocomial >}}/{{< meta butembo.n_mode_known >}}) are **nosocomial**
+- Typical history: care for an unrelated illness (malaria, flu-like) in a health facility, often traditional; brief recovery, then fever and Ebola onset
+:::
+
+::: {.phase}
+[Exportations]{.phase-head}
+
+- Connexions to other rural health zones: Musienene
+- Funerals in home villages
+- Families resisting the response, fleeing (Vuhovi)
+- People leaving the city due to fear
+:::
+:::
+
+<!-- epicurve: R/adhoc/butembo-epicurve.R -->
+![](img/epicurve-butembo.png){style="display: block; width: 100%; height: 442px; object-fit: contain; margin: 0.3em 0 0 0;"}
+
+[Confirmed cases per week, by date of lab confirmation in Butembo city and its periphery · Source: MSF surveillance linelist]{.fig-caption}
+
+::: {.notes}
+:::
+
+## [I.2 · Butembo situation]{.kicker} Children: a large share of cases
+
+::: {.columns}
+::: {.column width="56%"}
+::: {.placeholder .fig-box .fig-tall}
+age distribution of cases — Butembo / North Kivu
+:::
+
+[Confirmed cases by age group (and sex) · Butembo vs North Kivu · Source]{.fig-caption}
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="38%"}
+::: {.mini-stats}
+::: {.mini-stat .is-current}
+[XX%]{.mini-value}
+[of cases <15 y]{.mini-label}
+:::
+::: {.mini-stat .is-current}
+[XX%]{.mini-value}
+[of cases <5 y]{.mini-label}
+:::
+::: {.mini-stat}
+[XX%]{.mini-value}
+[CFR <5 y]{.mini-label}
+:::
+:::
+
+[Hypotheses]{.mini-head .hyp-head}
+
+::: {.hypotheses}
+1. **Under-reporting in Ituri**: paediatric cases missed at the source
+2. **Amplification in paediatric wards**: nosocomial transmission among sick children
+3. **Prior immunity in adults** (past EVD, vaccination) shifts infections towards younger age groups
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+<!-- ===================================================================== -->
+
+## II. Outbreak response {.section-slide}
+
+::: {.section-text}
+[II]{.section-num}
+
+[Outbreak response]{.section-title}
+
+<ul class="section-toc">
+<li><span>1</span>MSF activities</li>
+<li><span>2</span>Role of the epidemiologist</li>
+<li><span>3</span>Current challenges</li>
+</ul>
+:::
+
+::: {.section-img}
+![](img/butembo-pics/MSF372300_Medium.jpg)
+:::
+
+## [II.1 · MSF activities]{.kicker} MSF: heavily engaged across the response
+
+::: {.lead}
+Present **since the start of the outbreak**, MSF keeps assessing needs and adapting its response.
+:::
+
+::: {.columns}
+::: {.column width="40%"}
+<!-- map: R/adhoc/msf-presence-map.R -->
+![](img/map-msf-presence.png){style="display: block; width: 100%; height: auto; max-height: none; margin: 0;"}
+
+[MSF sites, shaded provinces with MSF presence]{.fig-caption}
+:::
+
+::: {.column width="5%"}
+:::
+
+::: {.column width="55%"}
+[Footprint]{.mini-head style="margin-top: 0;"}
+
+::: {.kpi-grid}
+::: {.kpi}
+[5]{.kpi-value}
+[MSF sections]{.kpi-label}
+:::
+::: {.kpi}
+[6 / 8]{.kpi-value}
+[affected provinces]{.kpi-label}
+:::
+::: {.kpi}
+[9]{.kpi-value}
+[ETCs supported, plus isolation units and transit centres]{.kpi-label}
+:::
+::: {.kpi}
+[390]{.kpi-value}
+[active beds, of 1,955 nationally (~20%)]{.kpi-label}
+:::
+:::
+
+[Resources]{.mini-head}
+
+::: {.kpi-grid}
+::: {.kpi}
+[€64.5M]{.kpi-value}
+[committed]{.kpi-label}
+:::
+::: {.kpi}
+[1,385]{.kpi-value}
+[MSF staff]{.kpi-label}
+:::
+::: {.kpi}
+[1,646]{.kpi-value}
+[MoH staff supported]{.kpi-label}
+:::
+:::
+
+::: {.takeaway .takeaway-side}
+- Initial response focused on **treatment centres** and **patient care**
+- Moving towards a more **decentralised** response, including **outreach teams and activities**
+:::
+:::
+:::
+
+[Figures as of 24 November 2026 · Source: MSF]{.stat-source}
+
+::: {.notes}
+:::
+
+## [II.1 · MSF activities]{.kicker} Four areas of intervention
+
+::: {.phases .pillars}
+::: {.phase}
+[1]{.phase-num}
+[Patient care]{.phase-head}
+
+- Construction and management of **Ebola Treatment Centres**
+- **Transit centres**
+:::
+
+::: {.phase}
+[2]{.phase-num}
+[Surveillance support]{.phase-head}
+
+- Human resources
+- Supervision
+- Data analysis
+:::
+
+::: {.phase}
+[3]{.phase-num}
+[Mobile teams]{.phase-head}
+
+- **Rapid response teams**
+- Response to alerts
+- Support to primary health care
+- Health promotion
+:::
+
+::: {.phase}
+[4]{.phase-num}
+[Operational research]{.phase-head}
+
+- Data collection
+- Clinical trials
+- Vaccination
+- Prophylaxis
+:::
+:::
+
+::: {.pillar-photos}
+::: {}
+![](<img/butembo-pics/MSF388508_Sam Bradpiece.jpg>){style="object-position: 55% 40%;"}
+[Photo: Sam Bradpiece / MSF]{.fig-caption}
+:::
+::: {}
+![](<img/butembo-pics/MSF375178_Paul Lorgerie.jpg>){style="object-position: 35% 40%;"}
+[Photo: Paul Lorgerie / MSF]{.fig-caption}
+:::
+::: {}
+![](<img/butembo-pics/MSF369393_Anna SCHÖNHOFER.jpg>){style="object-position: 60% 65%;"}
+[Photo: Anna Schönhofer / MSF]{.fig-caption}
+:::
+::: {}
+![](<img/butembo-pics/MSF383336_Kristen Poels.jpg>){style="object-position: 50% 30%;"}
+[Photo: Kristen Poels / MSF]{.fig-caption}
+:::
+:::
+
+::: {.takeaway .pillars-takeaway}
+Across all four: **advocacy** and **communication**, to give the outbreak **visibility** and draw attention to the needs
+:::
+
+::: {.notes}
+:::
+
+## [II.2 · Role of the epidemiologist]{.kicker} The field epidemiologist: from data to operational decisions
+
+::: {.columns}
+::: {.column width="36%"}
+![](<img/butembo-pics/MSF385826_Elio Parfait.jpg>){style="display: block; width: 100%; height: 560px; max-width: none; max-height: none; object-fit: cover; object-position: 52% 50%; margin: 0;"}
+
+[Photo: Elio Parfait / MSF]{.fig-caption}
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="58%" .roles}
+[1]{.role-num} [Support surveillance]{.point-head}
+
+- HR and supervision
+- Case investigation, with investigators
+- Contact tracing, with community relays (RECOs)
+- Management and analysis of outbreak data
+
+[2]{.role-num} [Guide field operations]{.point-head}
+[Prioritise health areas and facilities for outreach and health-promotion teams]{.point-text}
+
+[3]{.role-num} [Monitor patient care]{.point-head}
+[Analyse admissions, outcomes and bed occupancy in treatment and transit centres]{.point-text}
+
+[4]{.role-num} [Protect MSF staff]{.point-head}
+[Investigate suspected and confirmed staff infections; follow up their contacts]{.point-text}
+
+[5]{.role-num} [Inform and coordinate]{.point-head}
+[Regular updates to project teams on epidemic dynamics; constant link with MoH health zone offices]{.point-text}
+:::
+:::
+
+::: {.notes}
+:::
+
+## [II.2 · Role of the epidemiologist]{.kicker} Data flow: from the field to decisions
+
+::: {.columns}
+::: {.column width="53%"}
+![](img/BUT-surveillance-data-flow.png){style="display: block; width: 100%; height: auto; max-width: none; max-height: 640px; object-fit: contain; margin: 0;"}
+
+[Surveillance data flow, from case detection to analysis]{.fig-caption}
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="45%"}
+[Challenges]{.mini-head .hyp-head style="margin-top: 0;"}
+
+::: {.hypotheses}
+1. **Quality and timeliness**: requires dedicated staff, supervision and training
+2. **Duplicates**: especially in Butembo, as cases move between health zones
+3. **Volume of narratives**: a huge backlog as cases increase, hard to digest
+    - AI could be a game changer, but is hard to implement within MSF
+:::
+
+::: {.takeaway .takeaway-side}
+All data feed **two live Shiny apps**, used by operations, the medical department and advocacy
+:::
+
+::: {.app-shots}
+::: {}
+![](img/shiny-app-1.png)
+:::
+::: {}
+![](img/shiny-app-2.png)
+:::
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+## [II.3 · Current challenges]{.kicker} Five major challenges for the response
+
+::: {.columns}
+::: {.column width="55%" .roles}
+[1]{.role-num} [Community acceptance and mistrust]{.point-head}
+[Resistance to the response; families avoiding care or fleeing]{.point-text}
+
+[2]{.role-num} [Contact tracing]{.point-head}
+[Identifying and following up all contacts remains difficult]{.point-text}
+
+[3]{.role-num} [Spread to rural areas]{.point-head}
+[Shift from Butembo to surrounding rural health zones, harder to reach]{.point-text}
+
+[4]{.role-num} [Insecurity]{.point-head}
+[Armed groups and conflict limit access and movement of teams]{.point-text}
+
+[5]{.role-num} [Nosocomial infections]{.point-head}
+[Health facilities, including paediatric wards, amplify transmission]{.point-text}
+:::
+
+::: {.column width="5%"}
+[→]{.cons-arrow}
+:::
+
+::: {.column width="40%" .consequences}
+[Consequences]{.mini-head style="margin-top: 0;"}
+
+::: {.cons-item}
+Delayed notification and isolation
+:::
+
+::: {.cons-item}
+Population movements and geographical expansion
+:::
+
+::: {.cons-item}
+Massive impact on non-Ebola care
+
+- Drop in consultations and deliveries
+- Health facilities closed
+- Burden of the Ebola system
+- Resources diverted to the response
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+<!-- ===================================================================== -->
+
+## III. Operational research {.section-slide}
+
+::: {.section-text}
+[III]{.section-num}
+
+[Operational research]{.section-title}
+
+<ul class="section-toc">
+<li><span>1</span>Epidemiological delays</li>
+<li><span>2</span>Case fatality ratio</li>
+<li><span>3</span>Vaccine effectiveness</li>
+</ul>
+:::
+
+::: {.section-img}
+![](img/butembo-pics/construction-1.jpg){style="object-position: 50% 60%;"}
+:::
+
+## [III · Operational research]{.kicker} Why research during an outbreak?
+
+::: {.columns}
+::: {.column width="52%" .roles}
+[1]{.role-num} [Long experience]{.point-head}
+[MSF and Epicentre have a long track record of Ebola operational research, especially in DRC]{.point-text}
+
+[2]{.role-num} [Early observational data]{.point-head}
+[Generated from MSF treatment centres and surveillance activities]{.point-text}
+
+[3]{.role-num} [Agreements with the MoH]{.point-head}
+[Data sharing and joint analyses with national authorities]{.point-text}
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="42%"}
+[Building the evidence base]{.mini-head style="margin-top: 0;"}
+
+::: {.simple-list}
+- **Observational data**: available early, a first evidence base
+- **Randomised trials**: more robust, but take longer to deliver
+:::
+
+::: {.takeaway .takeaway-side}
+Observational data provide a **first evidence base** to guide the response, while waiting for more robust RCTs
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+## [III.1 · Epidemiological delays]{.kicker} Epidemiological delays
+
+::: {.or-grid}
+::: {.or-side}
+::: {.or-block .or-question}
+[Operational question]{.or-label}
+
+*Question to fill — e.g. how long from symptom onset to isolation, and what drives delays?*
+:::
+
+::: {.or-block}
+[Methods]{.or-label}
+
+- Data source
+- Study population / period
+- Analysis
+:::
+:::
+
+::: {.or-block .or-results}
+[Results]{.or-label}
+
+::: {.placeholder .or-fig}
+figure — delay distributions
+:::
+
+::: {.takeaway .or-key}
+Key result in one sentence
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+## [III.2 · Case fatality ratio]{.kicker} Case fatality ratio
+
+::: {.or-grid}
+::: {.or-side}
+::: {.or-block .or-question}
+[Operational question]{.or-label}
+
+*Question to fill — e.g. what is the CFR among patients admitted to MSF ETCs, and what are its determinants?*
+:::
+
+::: {.or-block}
+[Methods]{.or-label}
+
+- Data source
+- Study population / period
+- Analysis
+:::
+:::
+
+::: {.or-block .or-results}
+[Results]{.or-label}
+
+::: {.placeholder .or-fig}
+figure — CFR by age / period
+:::
+
+::: {.takeaway .or-key}
+Key result in one sentence
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+## [III.3 · Vaccine effectiveness]{.kicker} Vaccine effectiveness
+
+::: {.or-grid}
+::: {.or-side}
+::: {.or-block .or-question}
+[Operational question]{.or-label}
+
+*Question to fill — e.g. how effective is vaccination against Bundibugyo virus disease?*
+:::
+
+::: {.or-block}
+[Methods]{.or-label}
+
+- Data source
+- Study population / period
+- Analysis
+:::
+:::
+
+::: {.or-block .or-results}
+[Results]{.or-label}
+
+::: {.placeholder .or-fig}
+figure — VE estimates
+:::
+
+::: {.takeaway .or-key}
+Key result in one sentence
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+<!-- ===================================================================== -->
+
+## IV. Personal reflections {.section-slide}
+
+::: {.section-text}
+[IV]{.section-num}
+
+[Personal reflections]{.section-title}
+
+<ul class="section-toc">
+<li><span>1</span>Biologically simple, socially complex</li>
+<li><span>2</span>The Ebola dilemma</li>
+<li><span>3</span>Children in the response</li>
+</ul>
+:::
+
+::: {.section-img}
+![](img/section-4.jpg)
+:::
+
+## [IV.1 · Personal reflections]{.kicker} Ebola is biologically simple, but socially complex
+
+::: {.columns}
+::: {.column width="40%"}
+[Biologically]{.mini-head style="margin-top: 0;"}
+
+::: {.simple-list}
+- The virus **does not spread easily**
+- Transmission through **direct contact**
+- Only **after symptom onset**
+:::
+
+::: {.takeaway .takeaway-side}
+In the 10^th^ outbreak, **long stays in the community** and **deaths outside ETCs** drove transmission[@Soubrier2026]
+:::
+
+::: {.big-question}
+So the question becomes: **why don't people seek care in Ebola structures?**
+:::
+:::
+
+::: {.column width="6%"}
+[→]{.cons-arrow}
+:::
+
+::: {.column width="54%" .roles}
+[1]{.role-num} [Disease perception]{.point-head}
+[Strong fear and representations of the disease]{.point-text}
+
+[2]{.role-num} [Stigmatisation]{.point-head}
+[Of patients, survivors and their families]{.point-text}
+
+[3]{.role-num} [Heavy individual cost of isolation]{.point-head}
+[Separation from family, loss of income, fear of not coming back]{.point-text}
+
+[4]{.role-num} ["Ebola business"]{.point-head}
+[Actors present only for Ebola; financial, intellectual and reputational gain; corruption]{.point-text}
+
+[5]{.role-num} [Disrupted mortuary rituals]{.point-head}
+[One of the few diseases that changes how the dead are buried]{.point-text}
+:::
+:::
+
+::: {.notes}
+A cocktail that makes control tough — beyond biology.
+:::
+
+## [IV.2 · Personal reflections]{.kicker} The Ebola dilemma: low collective risk, high individual risk
+
+::: {.columns}
+::: {.column width="46%"}
+::: {.dilemma}
+::: {.dl-block}
+[Collective risk]{.or-label}
+[Low to moderate]{.dl-value}
+[X cases in a population of ~X million — far below the burden of malaria or measles]{.point-text}
+:::
+::: {.dl-block .is-high}
+[Individual risk]{.or-label}
+[Very high]{.dl-value}
+[CFR of 49.6%, amplified by perception: strong images, a frightening name ("haemorrhagic fever")]{.point-text}
+:::
+:::
+:::
+
+::: {.column width="6%"}
+[→]{.cons-arrow}
+:::
+
+::: {.column width="48%"}
+[A distorted response]{.mini-head style="margin-top: 0;"}
+
+::: {.simple-list}
+- **Very heavy, intense response** with strict IPC standards
+- Impacts on many other health services, likely **contributing to non-Ebola mortality** — e.g. patients dying in transit centres without Ebola
+- **Tension**: surveillance needs a wide net, at the expense of individual care and other diseases
+:::
+
+::: {.big-question}
+Is there a **lighter way** to handle Ebola outbreaks?<br>
+Is the **real cost** of an Ebola outbreak in non-Ebola mortality?
+:::
+:::
+:::
+
+::: {.notes}
+:::
+
+## [IV.3 · Personal reflections]{.kicker} Children: a response not designed for them
+
+::: {.columns}
+::: {.column width="36%"}
+::: {.placeholder .fig-box .fig-tall}
+photo — paediatric care
+:::
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="58%" .roles}
+[1]{.role-num} [Care not adapted to children]{.point-head}
+[ETC care and set-up designed for adults]{.point-text}
+
+[2]{.role-num} [Isolation from family]{.point-head}
+[Young children separated from parents and caregivers]{.point-text}
+
+[3]{.role-num} [Insensitive case definition]{.point-head}
+[Relies on symptoms young children cannot report or describe]{.point-text}
+
+[4]{.role-num} [Other issue]{.point-head}
+[To complete]{.point-text}
+:::
+:::
+
+::: {.notes}
+:::
+
+<!-- ===================================================================== -->
+
+## References {.references-slide}
+
+::: {#refs}
+:::
+
+<!-- ===================================================================== -->
+
+## Thank you {.section-slide}
+
+::: {.section-text}
+[Thank you]{.section-title}
+
+<ul class="section-toc">
+<li>Questions & discussion</li>
+</ul>
+:::
+
+::: {.section-img}
+![](img/section-1.jpg)
+:::

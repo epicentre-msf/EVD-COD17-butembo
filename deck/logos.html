@@ -1,0 +1,32 @@
+<style>
+/* Logos live here (not theme.scss) so image paths resolve relative to the deck.
+   Sections aren't full-height, so positions are anchored from the top (slide = 1600x900). */
+
+/* content slides: small, top-right (none on section slides) */
+.reveal .slides section:not(#title-slide):not(.section-slide)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 375px;
+  height: 46px;
+  background:
+    url("img/logos/Charite-Logo.png") left center / auto 38px no-repeat,
+    url("img/logos/epicentre_logo_narrow.png") 120px center / auto 36px no-repeat,
+    url("img/logos/msf_logo.png") right center / auto 46px no-repeat;
+}
+
+/* title slide: larger, bottom-left, on the white side (photo on the right) */
+#title-slide::after {
+  content: "";
+  position: absolute;
+  left: 1.4em;
+  top: 730px;
+  width: 720px;
+  height: 90px;
+  background:
+    url("img/logos/epicentre_logo_narrow.png") left center / auto 70px no-repeat,
+    url("img/logos/msf_logo.png") 270px center / auto 90px no-repeat,
+    url("img/logos/Charite-Logo.png") right center / auto 78px no-repeat;
+}
+</style>
