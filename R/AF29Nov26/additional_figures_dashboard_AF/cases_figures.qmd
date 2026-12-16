@@ -1,0 +1,219 @@
+---
+title: "Confirmed cases by health area"
+subtitle: "Table with incidence and weekly focus-status map"
+params:
+  linelist: "linelist.rds"      # your line list (.rds, .csv or .xlsx)
+  data_cutoff: "2026-12-13"     # last day with complete data
+format:
+  html:
+    embed-resources: true
+    toc: true
+    theme: cosmo
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(dplyr); library(stringr); library(lubridate); library(sf)
+  library(gt); library(leaflet); library(readxl)
+})
+
+# Settings ------------------------------------------------------------------
+data_cutoff <- as.Date(params$data_cutoff)
+trend_window <- 14   # days: last 14 days compared with the 14 days before
+active_window <- 21  # "Active" = case in the last 21 days
+closed_window <- 42  # "Closed" after 42 days without a case (2 x max incubation)
+epiweek_start <- 1   # weeks start on Monday
+operational_zones <- c("Butembo", "Katwa", "Musienene")
+
+# Line list -----------------------------------------------------------------
+# Needs one row per case with 4 columns (rename yours here if needed):
+#   classification    "confirmed" for confirmed cases
+#   date_lab_confirm  laboratory date (analysis of the first positive result)
+#   area              health area, spelled as adm3_name in data_geo
+#   area_zone         health zone, spelled as adm2_name in data_geo
+ll_path <- params$linelist
+linelist <- switch(tools::file_ext(ll_path),
+  rds = readRDS(ll_path),
+  csv = readr::read_csv(ll_path, show_col_types = FALSE),
+  xlsx = read_excel(ll_path)
+)
+stopifnot(all(c("classification", "date_lab_confirm", "area", "area_zone") %in% names(linelist)))
+
+adm2 <- readRDS("data_geo/COD_adm2_sub.rds") # zone outlines
+adm3 <- readRDS("data_geo/COD_adm3_sub.rds") # health-area outlines
+
+# Windows: last 14 days up to the cut-off
+last_start <- data_cutoff - trend_window + 1
+fmt_d <- function(d) format(d, "%d %b")
+lab_last <- paste0(fmt_d(last_start), "–", fmt_d(data_cutoff))
+
+confirmed <- linelist |>
+  mutate(date_lab_confirm = as.Date(date_lab_confirm)) |>
+  filter(classification == "confirmed", !is.na(area), !is.na(date_lab_confirm),
+         date_lab_confirm <= data_cutoff) |>
+  mutate(date_report = date_lab_confirm)
+n_no_map <- confirmed |> distinct(area_zone, area) |>
+  anti_join(st_drop_geometry(adm3), by = c("area_zone" = "adm2_name", "area" = "adm3_name")) |> nrow()
+
+status_levels <- c("New", "Re-emerging", "Active", "Quiet (watch)", "Closed")
+status_fill <- c("New" = "#dc3c3d", "Re-emerging" = "#f18a59", "Active" = "#fbb315",
+                 "Quiet (watch)" = "#e6e6e6", "Closed" = "#ffffff")
+seq_blue <- c("#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e")
+ink <- "#191919"
+```
+
+Data cut-off: **`r format(data_cutoff, "%d %b %Y")`**. Confirmed cases by laboratory date. `r if (n_no_map > 0) paste0(n_no_map, " zone/health-area name(s) in the line list do not match the map (not shown on the map).") else ""`
+
+```{r status-fn}
+# Status of every health area at date d_end.
+#   New          first case ever in the 14 days to d_end
+#   Re-emerging  case in those 14 days after a gap of > closed_window days
+#   Active       last case <= active_window days ago
+#   Quiet        last case active_window+1 to closed_window days ago
+#   Closed       older
+status_at <- function(d_end) {
+  win_start <- d_end - trend_window + 1
+  confirmed |>
+    filter(date_report <= d_end) |>
+    summarise(
+      .by = c(area_zone, area),
+      conf_last14 = sum(date_report >= win_start),
+      conf_prev14 = sum(date_report >= win_start - trend_window & date_report < win_start),
+      conf_total = n(),
+      first_case = min(date_report),
+      last_case = max(date_report),
+      last_before = suppressWarnings(max(date_report[date_report < win_start])),
+      first_in = suppressWarnings(min(date_report[date_report >= win_start]))
+    ) |>
+    rename(zone = area_zone) |>
+    mutate(
+      across(c(last_before, first_in), \(x) if_else(is.infinite(x), as.Date(NA), x)),
+      days_since_last = as.numeric(d_end - last_case),
+      status = case_when(
+        first_case >= win_start ~ "New",
+        !is.na(first_in) & !is.na(last_before) &
+          as.numeric(first_in - last_before) > closed_window ~ "Re-emerging",
+        days_since_last <= active_window ~ "Active",
+        days_since_last <= closed_window ~ "Quiet (watch)",
+        .default = "Closed"
+      ),
+      status = factor(status, levels = status_levels),
+      week_end = d_end
+    )
+}
+conf_area <- status_at(data_cutoff)
+```
+
+## Table by health area, with incidence
+
+**Confirmed cases and incidence by health area.** Operational zones, health areas with a confirmed case in the last `r closed_window` days. Incidence = confirmed cases in the last 14 days (`r lab_last`) per 10,000 inhabitants (population 2026 by health area, BCZ files).
+
+```{r tbl-area-cases}
+# Population 2026 by health area. Each zone file has its own layout.
+# key(): match area names across files (accents, case, spaces, "M. Musayi")
+key <- function(x) x |> stringi::stri_trans_general("Latin-ASCII") |> str_to_lower() |>
+  str_replace("^m\\.? ?musayi$", "maman musayi") |> str_remove_all("[^a-z0-9]")
+rd <- function(p, sh = 1) readxl::read_excel(p, sheet = sh, col_names = FALSE, col_types = "text",
+                                             .name_repair = ~ paste0("c", seq_along(.x)))
+num <- function(x) suppressWarnings(as.numeric(x))
+pop <- bind_rows(
+  rd("data_population/POPULATION AS BUTEMBO 2026.xlsx") |> transmute(area = c1, pop = num(c2), zone = "Butembo") |>
+    filter(!is.na(pop), area != "TOTAL"),
+  rd("data_population/POPULATION 2026 ZS KATWA.xlsx", "Feuil2") |> transmute(area = c2, pop = num(c3), zone = "Katwa") |>
+    filter(!is.na(pop), area != "ZS"),
+  rd("data_population/POPULATION TOTALE 2026 MUS.xlsx") |> transmute(n = num(c1), area = c2, pop = num(c3), zone = "Musienene") |>
+    filter(!is.na(n), !is.na(pop)) |> select(-n)
+) |> transmute(zone, k = key(area), pop)
+
+area_tbl <- conf_area |>
+  filter(zone %in% operational_zones, days_since_last <= closed_window) |>
+  mutate(k = key(area)) |>
+  left_join(pop, by = c("zone", "k")) |>
+  mutate(inc_last14 = round(10000 * conf_last14 / pop, 1))
+n_no_pop <- sum(is.na(area_tbl$pop))
+
+area_tbl |>
+  arrange(status, desc(conf_last14)) |>
+  select(zone, area, status, conf_last14, conf_prev14, inc_last14, days_since_last, conf_total, pop) |>
+  gt() |>
+  cols_label(zone = "Zone", area = "Health area", status = "Status",
+             conf_last14 = "Last 14 d", conf_prev14 = "14 d before",
+             inc_last14 = md("Per 10,000<br>last 14 d"), days_since_last = md("Days since<br>last case"),
+             conf_total = "Total", pop = "Population") |>
+  tab_spanner(label = "Confirmed cases", columns = c(conf_last14, conf_prev14, inc_last14, days_since_last, conf_total)) |>
+  data_color(columns = status, fn = \(x) unname(coalesce(status_fill[x], "#ffffff"))) |>
+  data_color(columns = inc_last14, palette = seq_blue[1:4], na_color = "#ffffff") |>
+  fmt_integer(pop) |>
+  sub_missing(missing_text = "–") |>
+  opt_interactive(use_search = TRUE, use_filters = TRUE, page_size_default = 20) |>
+  tab_options(table.font.size = px(12.5))
+```
+
+`r if (n_no_pop > 0) paste0(n_no_pop, " health area(s) could not be matched to the population files (incidence blank).") else ""` Status: **New** = first case ever in the last 14 days; **Re-emerging** = case in the last 14 days after more than `r closed_window` days without one; **Active** ≤ `r active_window` days since the last case; **Quiet (watch)** `r active_window + 1`–`r closed_window` days.
+
+## New, re-emerging and active foci, by week
+
+```{r fig-map-status}
+# One map layer per week end: the last 8 complete weeks (Sundays) + the cut-off.
+last_week <- floor_date(data_cutoff, "week", week_start = epiweek_start)
+week_ends <- sort(unique(c(seq(last_week - 1 - 7 * 7, last_week - 1, by = "week"), data_cutoff)))
+week_label <- function(d) if_else(d == data_cutoff, paste0(fmt_d(d), " (cut-off)"), paste0("Week ending ", fmt_d(d)))
+status_weeks <- bind_rows(lapply(week_ends, status_at)) |> mutate(label = week_label(week_end))
+
+map_levels <- c(status_levels, "No case recorded")
+status_cols <- c(status_fill, "No case recorded" = "#f7f7f7")
+
+# CTE / CT pins: they report cases that come from elsewhere
+cte <- readRDS("data_geo/COD_hf_sub.rds") |>
+  filter(str_detect(hf_name, "^CTE? |^CT-")) |>
+  st_drop_geometry() |>
+  mutate(kind = if_else(str_detect(hf_name, "^CTE "), "CTE", "CT"))
+
+simp <- function(x) st_simplify(x, preserveTopology = TRUE, dTolerance = 100) # smaller HTML
+areas_ever <- adm3 |> semi_join(distinct(status_weeks, zone, area), by = c("adm2_name" = "zone", "adm3_name" = "area")) |> simp()
+# map extent: areas with a case in the last 14 days, plus Butembo and Katwa
+b <- adm3 |>
+  left_join(conf_area |> select(zone, area, conf_last14), by = c("adm2_name" = "zone", "adm3_name" = "area")) |>
+  filter(coalesce(conf_last14, 0L) > 0 | adm2_name %in% c("Butembo", "Katwa")) |>
+  st_bbox() |> unname()
+labels_rev <- rev(week_label(week_ends)) # latest first
+
+m <- leaflet(height = 640, options = leafletOptions(zoomSnap = 0.25, zoomDelta = 0.5)) |>
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |>
+  addPolygons(data = simp(adm3), fillColor = "#f7f7f7", fillOpacity = 0.6, color = "white", weight = 0.6,
+              label = ~ paste0(adm3_name, " (", adm2_name, "): no case recorded"))
+for (lab in labels_rev) {
+  sw <- status_weeks |> filter(label == lab)
+  d_end <- sw$week_end[1]
+  shp <- areas_ever |>
+    left_join(sw, by = c("adm2_name" = "zone", "adm3_name" = "area")) |>
+    mutate(status = coalesce(as.character(status), "No case recorded"),
+           html = paste0("<b>", adm3_name, "</b> (", adm2_name, ")<br>", lab, "<br>Status: <b>", status, "</b>",
+                         if_else(is.na(last_case), "",
+                                 paste0("<br>Confirmed cases, 14 days to ", fmt_d(d_end), ": ", coalesce(conf_last14, 0L),
+                                        "<br>Days since last case: ", days_since_last))))
+  m <- m |>
+    addPolygons(data = shp, fillColor = unname(status_cols[shp$status]), fillOpacity = 0.9,
+                color = "white", weight = 0.8, group = lab,
+                label = lapply(shp$html, htmltools::HTML),
+                highlightOptions = highlightOptions(weight = 2.5, color = ink, bringToFront = TRUE))
+}
+m |>
+  addPolygons(data = simp(adm2), fill = FALSE, color = ink, weight = 2.2, opacity = 1) |>
+  addCircleMarkers(data = cte, lng = ~lon, lat = ~lat, radius = 5, color = ink, weight = 2,
+                   fillColor = ~ if_else(kind == "CTE", ink, "white"), fillOpacity = 1,
+                   group = "CT / CTE", label = ~ paste0(hf_name, " (", kind, ")")) |>
+  addLegend("bottomright", colors = unname(status_cols[map_levels]), labels = map_levels,
+            title = "Focus status", opacity = 0.95) |>
+  addScaleBar("bottomleft", options = scaleBarOptions(imperial = FALSE)) |>
+  addLayersControl(baseGroups = labels_rev, overlayGroups = "CT / CTE",
+                   options = layersControlOptions(collapsed = FALSE)) |>
+  hideGroup(labels_rev[-1]) |>
+  fitBounds(b[1], b[2], b[3], b[4])
+```
+
+**Focus status per health area, by week.** Pick a week on the right; hover over an area for its numbers. Black dots: CTE, white dots: CT.
