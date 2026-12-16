@@ -97,7 +97,6 @@ ui <- function(req) page_navbar(
     date_vars = date_vars,
     group_vars = group_vars,
     date_filters_lab = "Filtres de dates",
-    date_switch_lab = "Filtrer par date ?",
     group_filters_lab = "Filtres de groupes",
     filter_btn_lab = "Appliquer",
     filter_btn_tooltip = "Cliquer ici pour appliquer les filtres et mettre à jour les graphiques",
