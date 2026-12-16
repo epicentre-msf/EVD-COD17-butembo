@@ -62,6 +62,12 @@ weekly <- cases |>
     fill = list(n = 0)
   )
 
+# the last week is partial when the data stop before its Sunday: drawn faded
+last_date <- max(cases$date_confirmation)
+last_week <- max(weekly$week)
+partial_week <- if (last_date < last_week + 6) last_week else as.Date(NA)
+weekly <- weekly |> mutate(partial = week %in% partial_week)
+
 cli::cli_alert_info(
   "{nrow(cases)} confirmed cases, confirmed {format(min(cases$date_confirmation), '%d %b')} to {format(max(cases$date_confirmation), '%d %b %Y')} ({n_no_date} without a positive lab date, not shown)"
 )
@@ -76,7 +82,7 @@ area_cols <- c(
 # keep the unknown group out of the legend when empty
 area_cols <- area_cols[names(area_cols) %in% unique(cases$area)]
 
-epicurve_butembo <- ggplot(weekly, aes(week, n, fill = area)) +
+epicurve_butembo <- ggplot(weekly, aes(week, n, fill = area, alpha = partial)) +
   geom_col(
     colour = "white",
     linewidth = 0.25,
@@ -89,6 +95,7 @@ epicurve_butembo <- ggplot(weekly, aes(week, n, fill = area)) +
     expand = expansion(mult = c(0.005, 0.01))
   ) +
   scale_fill_manual(values = area_cols, breaks = names(area_cols), name = NULL) +
+  scale_alpha_manual(values = c(`FALSE` = 1, `TRUE` = 0.4), guide = "none") +
   scale_y_continuous(
     breaks = scales::breaks_pretty(n = 4),
     expand = expansion(mult = c(0, 0.08))
@@ -97,6 +104,21 @@ epicurve_butembo <- ggplot(weekly, aes(week, n, fill = area)) +
     x = NULL,
     y = "Cases per week"
   ) +
+  {
+    if (!is.na(partial_week)) {
+      annotate(
+        "text",
+        x = partial_week + 3.5,
+        y = sum(weekly$n[weekly$week == partial_week]),
+        label = "partial\nweek",
+        vjust = -0.3,
+        lineheight = 0.9,
+        size = 2.6,
+        family = deck_font,
+        colour = deck_cols$muted
+      )
+    }
+  } +
   theme_minimal(base_family = deck_font, base_size = 10) +
   theme(
     panel.grid.major.x = element_blank(),

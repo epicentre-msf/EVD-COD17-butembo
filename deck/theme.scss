@@ -149,9 +149,9 @@ $presentation-h3-font-size: 1.1em;
     padding-left: 0.6em;
   }
   .subtitle {
-    font-family: $sans;
+    font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; // macOS system font
     font-weight: 400;
-    font-style: normal;
+    font-style: italic;
     color: $blue-ink;
     font-size: 1.3em;
     margin-top: 0.3em;
@@ -470,6 +470,18 @@ $tl-step: 60px;    // height per label level
   margin-top: 0.2em;
 }
 
+// columns centred on each other vertically
+.reveal .columns.v-center { display: flex; align-items: center; }
+
+// ---- children slide: stats stacked beside the CFR-by-age figure -----------
+.reveal .child-top {
+  .mini-stats { margin-top: 0; }
+  .child-cfr { margin-top: 0.6em; text-align: center; }
+  .child-cfr p { margin: 0; }
+  .child-cfr img { display: block; height: 330px; width: auto; max-width: 100%; max-height: none; object-fit: contain; margin: 0 auto; }
+  .child-cfr .fig-caption { margin-top: 0.3em; }
+}
+
 // ---- figure + side points --------------------------------------------------
 .reveal .placeholder.fig-box.fig-tall { height: 560px; }
 .reveal img.fig-tall { height: 560px; width: 100%; object-fit: contain; margin: 0; }
@@ -676,7 +688,7 @@ $tl-step: 60px;    // height per label level
   display: flex;
   gap: 0.8em;
   position: absolute;
-  top: 510px;
+  top: 462px;
   left: 0;
   right: 0;
   > div { flex: 1; margin: 0; }
@@ -685,7 +697,7 @@ $tl-step: 60px;    // height per label level
   img {
     display: block;
     width: 100%;
-    height: 235px;
+    height: 270px;
     max-width: none;
     max-height: none;
     object-fit: cover;
@@ -753,6 +765,15 @@ $tl-step: 60px;    // height per label level
   color: $muted;
   li { margin-bottom: 0.1em; }
 }
+// denser variant for slides with many sub-bullets
+.reveal .roles-compact {
+  p { margin: 0 0 0.25em 0; padding: 0.3em 0 0.05em 2.2em; }
+  .role-num { top: 0.35em; }
+  .point-head { font-size: 0.9em; }
+  .point-text { font-size: 0.62em; margin-top: 0.05em; }
+  ul { margin: -0.45em 0 0.4em 0; font-size: 0.6em; li { margin-bottom: 0; } }
+}
+.reveal .lead.lead-wide { max-width: 100%; font-size: 0.8em; margin-bottom: 0.8em; }
 .reveal .hypotheses ol ul {
   list-style: disc;
   margin: 0.4em 0 0 0;
@@ -837,17 +858,18 @@ $tl-step: 60px;    // height per label level
 // ---- operational research template: question + methods | results ---------
 .reveal .or-grid {
   display: grid;
-  grid-template-columns: 34% 1fr;
-  gap: 1.6em;
+  grid-template-columns: 40% 1fr;
+  gap: 2em;
   margin-top: 0.1em;
 }
 .reveal .or-block {
   border: 1px solid $rule;
   border-top: 4px solid $rule;
   padding: 0.5em 0.8em 0.6em;
-  margin-bottom: 0.8em;
+  margin-bottom: 0.5em;
   > p { margin: 0; }
-  ul { margin: 0.4em 0 0 0; padding-left: 1em; font-size: 0.64em; line-height: 1.45; }
+  ul { margin: 0.3em 0 0 0; padding-left: 1em; font-size: 0.56em; line-height: 1.35; }
+  li { margin: 0.15em 0; }
 }
 .reveal .or-label {
   @include label;
@@ -858,16 +880,301 @@ $tl-step: 60px;    // height per label level
   border-color: $tint;
   border-top-color: $sky;
   .or-label { color: $blue-ink; }
+  ul { font-size: 0.6em; line-height: 1.3; margin-top: 0.2em; }
+  li { margin: 0.1em 0; }
+  li::marker { color: $sky; }
   p:not(:first-child) {
-    font-size: 0.85em;
+    font-size: 0.68em;
     line-height: 1.3;
     em { font-style: normal; }
   }
 }
-.reveal .or-results { margin-bottom: 0; }
-.reveal .placeholder.or-fig { height: 470px; margin-top: 0.3em; }
-.reveal img.or-fig { height: 470px; width: 100%; object-fit: contain; margin: 0.3em 0 0 0; }
-.reveal .takeaway.or-key { max-width: 100%; font-size: 0.7em; margin-top: 0.7em; }
+.reveal .or-results {
+  margin-bottom: 0;
+  border-top-color: $red;
+  .or-label { color: $red; }
+  ul { font-size: 0.58em; }
+}
+.reveal .or-implication {
+  background: $tint;
+  border-color: $tint;
+  border-top-color: $sky;
+  margin-top: 0.5em;
+  .or-label { color: $blue-ink; }
+  ul { font-size: 0.58em; }
+}
+.reveal .or-figcol {
+  > p { margin: 0; }
+  .fig-caption { margin-top: 0.4em; }
+}
+.reveal .placeholder.or-fig { height: 600px; }
+.reveal .or-figpair {
+  display: flex; gap: 0.6em; align-items: flex-start;
+  > p, > div { flex: 1; margin: 0; min-width: 0; }
+  p { margin: 0; }
+  img { height: auto !important; object-fit: contain; }
+}
+.reveal .or-figgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  p { margin: 0; }
+  img { display: block; width: auto !important; height: 318px !important; max-width: none; max-height: none; margin: 0; }
+  > p:last-child { grid-column: 1 / -1; }
+}
+.reveal .or-figstack {
+  p { margin: 0; }
+  img { display: block; width: auto !important; height: 205px !important; max-width: none; max-height: none; margin: 0 0 6px 0; }
+}
+.reveal .or-kpi-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1em;
+}
+.reveal .or-kpi {
+  text-align: center;
+  padding: 0;
+  flex: 1;
+  p { margin: 0; }
+}
+.reveal .or-kpi-value {
+  display: inline;
+  font-size: 2.6em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: $ink;
+}
+.reveal .or-kpi-label {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 400;
+  color: $ink;
+  margin-bottom: 0.15em;
+}
+.reveal .or-kpi-ci {
+  display: inline;
+  font-size: 0.7em;
+  color: $muted;
+  margin-left: 0.5em;
+}
+.reveal .takeaway.or-kpi-use { max-width: 100%; font-size: 0.7em; margin: 0; flex: 1; align-self: stretch; display: flex; align-items: center; }
+.reveal .or-kpi-row { display: flex; gap: 1em; align-items: stretch; }
+.reveal .or-kpi-col img.or-cfr-fig { display: block; width: 100%; height: auto; max-width: none; max-height: none; object-fit: contain; object-position: left top; margin: 0; }
+.reveal .or-kpi-col > p { margin: 0; }
+.reveal .or-figtitle {
+  display: block;
+  font-size: 0.5em;
+  font-weight: 600;
+  color: $ink;
+  border-bottom: 2px solid $sky;
+  padding-bottom: 0.2em;
+  margin-bottom: 0.3em;
+}
+.reveal .or-figcol img {
+  display: block; width: 100%; height: 600px; max-width: none; max-height: none;
+  object-fit: contain; margin: 0;
+}
+
+// ---- vaccine effectiveness: two studies either side of "today" ----------
+.reveal .ve-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6em;
+  align-items: start;
+  .or-block { margin-bottom: 0; }
+  .mini-stats { margin-top: 0.7em; }
+  .mini-stat { flex: 0 0 auto; min-width: 45%; }
+  .mini-value { font-size: 1.15em; }
+}
+.reveal .ve-side { display: flex; flex-direction: column; gap: 0.5em; }
+.reveal .ve-aims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  em { font-style: italic; }
+}
+.reveal .ve-intro {
+  border-left: 4px solid $sky;
+  padding: 0.3em 0 0.3em 0.8em;
+  display: flex;
+  align-items: center;
+  p { margin: 0; font-size: 0.72em; line-height: 1.4; }
+}
+.reveal .ve-top .or-question p:not(:first-child) { font-size: 0.72em; }
+
+.reveal .ve-axis {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 1.3em 0 0.3em;
+}
+.reveal .ve-arrow {
+  position: relative;
+  height: 8px;
+  background: $blue;
+  span { position: absolute; width: 100%; text-align: center; }
+  .ve-above {
+    bottom: 16px;
+    @include label($blue-ink);
+    font-size: 0.6em;
+  }
+  .ve-below {
+    top: 16px;
+    font-size: 0.55em;
+    font-style: italic;
+    color: $ink;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    border: 15px solid transparent;
+  }
+}
+.reveal .ve-arrow-left {
+  margin-left: 24px;
+  &::after { left: -22px; border-right: 22px solid $blue; border-left: 0; }
+}
+.reveal .ve-arrow-right {
+  margin-right: 24px;
+  &::after { right: -22px; border-left: 22px solid $blue; border-right: 0; }
+}
+.reveal .ve-now {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0.6em;
+}
+.reveal .ve-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: $red;
+  box-shadow: 0 0 0 5px $white, 0 0 0 7px $red;
+}
+.reveal .ve-now-label {
+  position: absolute;
+  top: calc(100% + 10px);
+  @include label($red);
+  font-size: 0.42em;
+  white-space: nowrap;
+}
+
+.reveal .ve-studies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.4em;
+  margin-top: 1.2em;
+}
+.reveal .ve-study {
+  border: 1px solid $rule;
+  border-top: 4px solid $sky;
+  padding: 0.5em 0.8em 0.6em;
+  > p { margin: 0; }
+}
+.reveal .ve-study-name {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: $ink;
+}
+.reveal .ve-pc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+  margin-top: 0.4em;
+  p { margin: 0; }
+  ul { margin: 0.2em 0 0 0; padding-left: 1em; font-size: 0.56em; line-height: 1.3; }
+  li { margin: 0.1em 0; }
+}
+.reveal .ve-methods {
+  margin-top: 0.25em;
+  > p { margin: 0; }
+}
+.reveal .ve-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+}
+.reveal .ve-sub.ve-sub-single { grid-template-columns: 1fr; }
+.reveal .ve-sub-item {
+  background: $tint;
+  border-left: 3px solid $blue;
+  padding: 0.3em 0.6em 0.4em;
+  p { margin: 0; font-size: 0.58em; line-height: 1.35; color: $ink; }
+}
+.reveal .ve-sub-name {
+  display: block;
+  font-weight: 600;
+  font-style: italic;
+  margin-bottom: 0.1em;
+}
+.reveal .ve-results { margin-top: auto; padding-top: 0.35em; padding-bottom: 0.4em; }
+.reveal .ve-study { display: flex; flex-direction: column; }
+.reveal .ve-study .ve-pc { margin-bottom: 0.5em; }
+.reveal .ve-pc strong { color: $ink; font-weight: 600; }
+.reveal .ve-pros .or-label { color: $blue-ink; }
+.reveal .ve-cons .or-label { color: $red; }
+.reveal .ve-pros li::marker { color: $blue-ink; }
+.reveal .ve-cons li::marker { color: $red; }
+
+// MSF engagement slide: tighter right column so the photo strip can grow
+.reveal .msf-right {
+  .kpi-grid { margin-bottom: 0.5em; }
+  .mini-head { margin-top: 0.6em; }
+  .takeaway { margin-top: 0.7em; }
+  img.wide-strip { height: 195px; margin-top: 0.5em; }
+  .fig-caption { margin-top: 0.3em; }
+}
+
+// full-width photo strip along the bottom of a slide
+.reveal img.wide-strip {
+  display: block;
+  width: 100%;
+  height: 175px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+  margin: 0.6em 0 0 0;
+}
+
+// ---- challenges -> consequences, one row per challenge ----------------------
+.reveal .chal-grid { display: flex; flex-direction: column; margin-top: 0.2em; }
+.reveal .chal-row {
+  display: grid;
+  grid-template-columns: 50% 6% 1fr;
+  align-items: center;
+  border-top: 1px solid $rule;
+  padding: 0.4em 0;
+  min-height: 118px;
+}
+.reveal .chal-item p {
+  position: relative;
+  margin: 0;
+  padding-left: 2.2em;
+}
+.reveal .chal-item .role-num { top: 0.15em; }
+.reveal .chal-item .point-head { display: inline; font-size: 0.9em; }
+.reveal .chal-item .point-text { font-size: 0.6em; margin-top: 0.15em; }
+.reveal .chal-arrow {
+  text-align: center;
+  font-size: 1.3em;
+  color: $blue;
+  p { margin: 0; }
+}
+.reveal .chal-cons {
+  position: relative;
+  background: $tint;
+  border-left: 4px solid $sky;
+  padding: 0.35em 0.8em;
+  ul { margin: 0; padding-left: 1em; font-size: 0.6em; line-height: 1.35; color: $ink; }
+  li { margin: 0.1em 0; }
+  li::marker { color: $blue; }
+  strong { color: $ink; font-weight: 600; }
+}
 
 // plain bullet list in a column
 .reveal .simple-list ul { margin: 0.3em 0 0 0; padding-left: 1em; font-size: 0.68em; line-height: 1.45; }
@@ -1098,7 +1405,151 @@ $tl-step: 60px;    // height per label level
   }
   .fig-caption { margin-top: 0.2em; }
 }
+.reveal .growth-figs.growth-wide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.2em;
+  margin-top: 0.8em;
+  img { width: 100%; height: auto; }
+  > p:last-of-type { grid-column: 1 / -1; margin-top: 0.4em; }
+  position: relative;
+}
+// DRC map inset in the empty top-right corner of the weekly-cases plot
+.reveal .growth-figs .growth-inset {
+  position: absolute;
+  left: 468px;
+  top: 18px;
+  width: 258px;
+  background: rgba(255, 255, 255, 0.9);
+  p { margin: 0; }
+  img { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+}
+.reveal .growth-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.2em;
+  margin-top: 0.5em;
+  .mini-head { margin-top: 0; }
+  .mini-stats { margin-top: 0.3em; }
+  .mini-value { font-size: 1.2em; }
+  .is-now .mini-head { color: $ink; }
+}
 .reveal .growth-side {
   > p:first-child, .mini-head { margin-top: 0; }
   .mini-stats { flex-direction: column; }
+}
+
+// epi delays: compact left column so implications fit under results
+.reveal .or-side.or-compact {
+  .or-block { padding: 0.35em 0.8em 0.45em; margin-bottom: 0.4em; }
+  .or-label { margin-bottom: 0.25em; }
+  ul { font-size: 0.56em; line-height: 1.3; margin-top: 0.15em; }
+  li { margin: 0.1em 0; }
+  .or-results { margin-bottom: 0.4em; }
+  .or-implication { margin-top: 0; margin-bottom: 0; }
+}
+
+// IV.1: full-width trust band under the columns
+.reveal .or-implication.trust-band {
+  margin-top: 1em;
+  ul { font-size: 0.66em; }
+}
+
+// ---- closing slide: full-bleed photo, navy fade on the left ---------------
+.reveal .slides section.thanks-slide {
+  height: 100%;
+  > h2 { display: none; }
+  &::before {
+    content: "";
+    position: absolute;
+    left: -10%; top: -10%; width: 120%; height: 120%;
+    background: linear-gradient(90deg, rgba(0,48,73,0.94) 0%, rgba(0,48,73,0.85) 30%, rgba(0,48,73,0.35) 52%, rgba(0,48,73,0) 68%);
+    z-index: 0;
+  }
+  .thanks-text {
+    position: absolute; left: 0; top: 0; width: 42%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    z-index: 1; color: $white;
+    p { margin: 0; }
+  }
+  .thanks-title {
+    display: block; font-weight: 700; font-size: 2.6em; line-height: 1;
+    letter-spacing: -0.02em; color: $white; margin-bottom: 0.25em;
+  }
+  .thanks-sub {
+    display: block; font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-style: italic; font-size: 1.15em; color: #F3D9B1; margin-bottom: 1.2em;
+  }
+  .thanks-line {
+    display: block; font-size: 0.72em; line-height: 1.45; color: rgba(255,255,255,0.92);
+    border-left: 4px solid $red; padding-left: 0.8em; margin-bottom: 1.6em;
+  }
+  .thanks-q { @include label($white); font-size: 0.6em; }
+  .thanks-credit {
+    position: absolute; right: 0; top: 845px; z-index: 1;
+    font-family: $mono; font-size: 0.38em; color: rgba(255,255,255,0.85);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+}
+.thanks-state .reveal .footer { display: none !important; }
+.thanks-state .slide-menu-button a,
+.thanks-state .slide-menu-button i { color: $white !important; }
+
+// author line under an operational-research slide title (inside the h2)
+.reveal h2 .title-authors {
+  display: block;
+  margin-top: 0.35em;
+  font-family: $sans;
+  font-size: 0.36em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: $muted;
+}
+
+// VE: team behind each study, next to its name
+.reveal .ve-study-name .ve-study-team {
+  margin-left: 0.7em;
+  font-size: 0.62em;
+  font-weight: 400;
+  color: $muted;
+}
+
+// slide 4: stacked curves | east DRC map
+.reveal .growth-layout {
+  display: grid;
+  grid-template-columns: 568px 600px;
+  column-gap: 4em;
+  justify-content: center;
+  align-items: center;
+}
+.reveal .growth-figs.growth-stack {
+  img { width: 100%; height: auto; margin: 0 0 4px 0; }
+}
+.reveal .growth-mid {
+  > p { margin: 0; }
+  .mini-head { margin: 0 0 0.4em 0; }
+}
+.reveal .growth-days {
+  flex-direction: column;
+  gap: 0.5em;
+  margin: 0;
+  .mini-stat { flex: 0 0 auto; }
+  .mini-value { font-size: 1.3em; }
+}
+.reveal .growth-map {
+  p { margin: 0; }
+  img { display: block; width: 600px; height: auto; max-width: none; max-height: none; margin: 0; }
+  .fig-caption { display: block; margin: 0.3em 0 0; }
+}
+
+// slide 5: DRC locator over the blank corner right of the animated map
+.reveal .fig-center:has(.hzmap) { position: relative; }
+.reveal .hzmap-inset {
+  position: absolute;
+  left: 310px;
+  top: 6px;
+  width: 128px;
+  p { margin: 0; }
+  img { display: block; width: 100%; height: auto; max-width: none; max-height: none; margin: 0; }
 }

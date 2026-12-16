@@ -27,6 +27,10 @@ tt <- ll |>
 n_mode_known <- nrow(tt)
 n_nosocomial <- sum(tt$transmission_type_1 == "Nosocomiale")
 
+#* Age: share of children among cases with a known age --------------------
+# confirmed and probable (all linelist patients); age already in years
+known_age <- ll |> filter(!is.na(age))
+
 #* Write ------------------------------------------------------------------
 stats <- list(
   butembo = list(
@@ -34,7 +38,10 @@ stats <- list(
     n_patients = scales::number(nrow(ll), big.mark = ","),
     n_mode_known = scales::number(n_mode_known, big.mark = ","),
     n_nosocomial = scales::number(n_nosocomial, big.mark = ","),
-    nosocomial_pct = fmt_pct(n_nosocomial, n_mode_known)
+    nosocomial_pct = fmt_pct(n_nosocomial, n_mode_known),
+    under15_pct = fmt_pct(sum(known_age$age < 15), nrow(known_age)),
+    under5_pct = fmt_pct(sum(known_age$age < 5), nrow(known_age)),
+    under1_pct = fmt_pct(sum(known_age$age < 1), nrow(known_age))
   )
 )
 

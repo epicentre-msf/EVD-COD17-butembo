@@ -153,7 +153,8 @@
         var t = div("hzmap-tick", ticks);
         t.style.left = (100 * i / nWeeks) + "%";
         t.textContent = new Date(w.start + "T00:00:00")
-          .toLocaleString("en-GB", { month: "short" });
+          .toLocaleString("en-GB", { month: "short" })
+          .slice(0, 3);            // en-GB gives "Sept"; keep 3 letters like the other charts
       }
     });
 

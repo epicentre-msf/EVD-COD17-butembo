@@ -29,4 +29,11 @@
     url("img/logos/msf_logo.png") 270px center / auto 90px no-repeat,
     url("img/logos/Charite-Logo.png") right center / auto 78px no-repeat;
 }
+
+/* closing slide: logos on a white plate so they read over the photo */
+.reveal .slides section.thanks-slide::after {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.92);
+  top: 8px !important;
+}
 </style>
