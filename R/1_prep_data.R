@@ -670,6 +670,7 @@ if (PREP_LAB_DATA) {
       lab_result = case_when(
         kit_danalyse_altona_filoscreen_1_0_resultats_pos_neg %in%
           c(
+            "NÉGATIF",
             "Negatif",
             "Negatit",
             "Négatif",
@@ -678,7 +679,7 @@ if (PREP_LAB_DATA) {
             "Negatif MVE mais positif goutte epaisse"
           ) ~ "Négatif",
         kit_danalyse_altona_filoscreen_1_0_resultats_pos_neg %in%
-          c("Positf", "Positif") ~ "Positif",
+          c("Positf", "Positif", "POSITIF") ~ "Positif",
         .default = NA_character_
       ),
       source = "Laboratoire Mobile"
