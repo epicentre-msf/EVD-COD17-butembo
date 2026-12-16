@@ -3,6 +3,8 @@
 # leaflet - trimmed to a single active admin level (no multi-level focus
 # ladder, no MSF pins, no PNG export, no pie disaggregation): this dashboard
 # covers one health-zone cluster, not a whole country.
+# A "Tableau" tab shows the same counts (same level, location type and
+# filters) as a sortable table; row selection and map selection are linked.
 
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
@@ -28,10 +30,11 @@ mod_map_place_ui <- function(id, full_screen = TRUE) {
     rlang::check_installed(pkg_deps, reason = "to use the map module.")
   }
 
-  bslib::card(
+  bslib::navset_card_tab(
     full_screen = full_screen,
-    bslib::card_header(
-      class = "d-flex align-items-center",
+    wrapper = function(...) bslib::card_body(..., padding = 0),
+    title = htmltools::div(
+      class = "d-flex align-items-center flex-wrap gap-2",
       tags$span(class = "fw-semibold me-3", "Lieu"),
       tags$div(class = "me-auto", uiOutput(ns("footer"))),
       tags$div(
@@ -54,8 +57,8 @@ mod_map_place_ui <- function(id, full_screen = TRUE) {
         )
       )
     ),
-    bslib::card_body(
-      padding = 0,
+    bslib::nav_panel(
+      "Carte",
       htmltools::div(
         style = "position: relative; flex: 1 1 auto; min-height: 0;",
         mapgl::maplibreOutput(ns("map"), height = "100%"),
@@ -69,6 +72,22 @@ mod_map_place_ui <- function(id, full_screen = TRUE) {
             shiny::uiOutput(ns("size_legend"))
           )
         )
+      )
+    ),
+    bslib::nav_panel(
+      "Tableau",
+      htmltools::div(
+        class = "p-2",
+        style = "flex: 1 1 auto; min-height: 0; overflow-y: auto;",
+        htmltools::div(
+          class = "d-flex justify-content-end mb-1",
+          shiny::downloadLink(
+            ns("dl_csv"),
+            class = "small text-decoration-none",
+            label = htmltools::tagList(shiny::icon("download"), "CSV")
+          )
+        ),
+        reactable::reactableOutput(ns("tbl"))
       )
     )
   )
@@ -344,6 +363,161 @@ mod_map_place_server <- function(
       },
       ignoreNULL = FALSE,
       ignoreInit = TRUE
+    )
+
+    # ---- Tableau tab --------------------------------------------------------
+
+    place_tbl <- reactive({
+      d <- sf::st_drop_geometry(geo_sf())
+      # at AS level the adm3 layer carries its parent ZS: show it first
+      if (
+        identical(active_geo()$layer_name, "Aire de santé") &&
+          "adm2_name" %in% names(d)
+      ) {
+        d <- dplyr::select(d, zs = adm2_name, pcode, name, total)
+      } else {
+        d <- dplyr::select(d, pcode, name, total)
+      }
+      d |>
+        dplyr::filter(total > 0) |>
+        dplyr::arrange(dplyr::desc(total), name) |>
+        dplyr::mutate(pcnt = total / sum(total))
+    })
+
+    output$tbl <- reactable::renderReactable({
+      tbl <- place_tbl()
+      shiny::req(nrow(tbl) > 0)
+      max_n <- max(tbl$total, 1)
+      # red ramp shared with the ZS table (mod_zs_table.R)
+      ramp <- scales::col_numeric(c("#ffffff", "#9e2a2b"), c(0, max_n))
+
+      reactable::reactable(
+        tbl,
+        highlight = TRUE,
+        compact = TRUE,
+        pagination = FALSE,
+        searchable = nrow(tbl) > 15,
+        selection = "single",
+        onClick = "select",
+        rowStyle = list(cursor = "pointer"),
+        language = reactable::reactableLang(
+          searchPlaceholder = "Rechercher...",
+          noData = "Aucun cas"
+        ),
+        theme = reactable::reactableTheme(
+          style = list(fontSize = "0.82rem"),
+          headerStyle = list(fontSize = "0.78rem", fontWeight = 600),
+          footerStyle = list(fontWeight = 600),
+          cellPadding = "4px 6px"
+        ),
+        defaultColDef = reactable::colDef(align = "center", minWidth = 60),
+        columns = c(
+          list(
+            .selection = reactable::colDef(show = FALSE),
+            pcode = reactable::colDef(show = FALSE)
+          ),
+          # the "Total" footer sits on the first visible column
+          if ("zs" %in% names(tbl)) {
+            list(
+              zs = reactable::colDef(
+                name = "Zone de santé",
+                align = "left",
+                footer = "Total"
+              )
+            )
+          },
+          list(
+            name = reactable::colDef(
+              name = active_geo()$layer_name,
+              align = "left",
+              footer = if (!"zs" %in% names(tbl)) "Total"
+            ),
+            total = reactable::colDef(
+              name = "Cas",
+              footer = sum(tbl$total),
+              style = \(v) {
+                list(
+                  background = ramp(v),
+                  color = if (v > 0.6 * max_n) "#ffffff" else "#212529"
+                )
+              }
+            ),
+            pcnt = reactable::colDef(
+              name = "%",
+              footer = "100%",
+              format = reactable::colFormat(percent = TRUE, digits = 1)
+            )
+          )
+        )
+      )
+    })
+
+    # a row click is the same selection as a map click
+    observeEvent(
+      reactable::getReactableState("tbl", "selected"),
+      {
+        idx <- reactable::getReactableState("tbl", "selected")
+        sel <- isolate(region_select())
+        if (is.null(idx) || length(idx) == 0) {
+          if (!is.null(sel)) {
+            region_select(NULL)
+          }
+          return()
+        }
+        row <- isolate(place_tbl())[idx, ]
+        if (!is.null(sel) && identical(sel$id, row$pcode)) {
+          return()
+        }
+        region_select(list(id = row$pcode, name = row$name))
+      },
+      ignoreNULL = FALSE,
+      ignoreInit = TRUE
+    )
+
+    # mirror map-driven (de)selections back onto the table
+    observeEvent(
+      region_select(),
+      {
+        sel <- region_select()
+        tbl <- isolate(place_tbl())
+        idx <- if (is.null(sel)) integer(0) else which(tbl$pcode == sel$id)
+        cur <- isolate(reactable::getReactableState("tbl", "selected"))
+        if (identical(as.integer(idx), as.integer(cur %||% integer(0)))) {
+          return()
+        }
+        reactable::updateReactable(
+          "tbl",
+          selected = if (length(idx)) idx else NA
+        )
+      },
+      ignoreNULL = FALSE,
+      ignoreInit = TRUE
+    )
+
+    output$dl_csv <- shiny::downloadHandler(
+      filename = function() {
+        loc <- if (identical(input$location_type, "res")) {
+          "residence"
+        } else {
+          "notification"
+        }
+        sprintf(
+          "cas_%s_%s_%s.csv",
+          gsub("[^a-z0-9]+", "-", tolower(active_geo()$layer_name)),
+          loc,
+          format(Sys.Date(), "%Y%m%d")
+        )
+      },
+      content = function(file) {
+        place_tbl() |>
+          dplyr::select(
+            pcode,
+            dplyr::any_of(c(zone_de_sante = "zs")),
+            nom = name,
+            cas = total
+          ) |>
+          utils::write.csv(file, row.names = FALSE)
+      }
     )
 
     missing_text <- reactive({
