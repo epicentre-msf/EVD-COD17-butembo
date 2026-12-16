@@ -1,0 +1,348 @@
+---
+title: "Alerts: additional figures"
+subtitle: "Butembo, Katwa, Musienene"
+params:
+  # app_data.rds written by 1_prep_data.R (needs 02_prep_alerts.R run first)
+  app_data: "R/butembo_dashboard/data/app_data.rds"
+  # optional: one row per alert with a facility column (see "Extra columns" below)
+  alerts_facility: ""
+  # last day with complete alert data; empty = the earliest of the zones' last alert dates
+  data_cutoff: ""
+format:
+  html:
+    embed-resources: true
+    toc: true
+    theme: cosmo
+    fig-width: 9
+    fig-height: 4.2
+    fig-dpi: 150
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(sf)
+library(leaflet)
+
+#* Data -----------------------------------
+# paths in the header: relative to the project root, or absolute
+in_project <- function(p) if (fs::is_absolute_path(p)) p else here::here(p)
+app_data <- readRDS(in_project(params$app_data))
+alerts <- app_data$alerts     # 02_prep_alerts.R: zone x area x day
+linelist <- app_data$linelist # 1_prep_data.R
+adm2 <- app_data$admin_data$adm2
+adm3 <- app_data$admin_data$adm3
+
+zones <- c("Butembo", "Katwa", "Musienene")
+has_sampled <- "sampled" %in% names(alerts)
+has_facility <- params$alerts_facility != ""
+
+# match key for names: lower case, no accents, letters and digits only
+name_key <- function(x) {
+  x %>%
+    stringi::stri_trans_general("Latin-ASCII") %>%
+    str_to_lower() %>%
+    str_remove_all("[^a-z0-9]")
+}
+
+#* Alerts ---------------------------------
+alerts <- alerts %>%
+  mutate(
+    zone = str_to_title(health_zone),
+    alerts = alert_alive + alert_dead,
+    validated = valid_alive + valid_dead,
+    sampled = if (has_sampled) sampled else NA_integer_
+  ) %>%
+  filter(zone %in% zones)
+
+# Cut-off: the last day every zone has reported, so a zone that is behind
+# does not look like a drop
+data_cutoff <- if (params$data_cutoff == "") {
+  alerts %>%
+    filter(alerts > 0) %>%
+    summarise(.by = zone, last = max(date)) %>%
+    pull(last) %>%
+    min()
+} else {
+  as.Date(params$data_cutoff)
+}
+alerts <- alerts %>% filter(date <= data_cutoff)
+last_week <- floor_date(data_cutoff, "week", week_start = 1)
+partial_week <- data_cutoff < last_week + 6
+weeks_shown <- seq(as.Date("2026-08-31"), last_week, by = "week")
+
+# health areas of the zones, from the geobase in app_data
+areas_sf <- adm3 %>%
+  filter(adm2_name %in% zones) %>%
+  mutate(key = name_key(adm3_name))
+zones_sf <- adm2 %>% filter(adm2_name %in% zones)
+
+alerts <- alerts %>%
+  mutate(key = name_key(health_area)) %>%
+  left_join(st_drop_geometry(areas_sf) %>% select(adm2_name, adm3_name, key),
+            by = c("zone" = "adm2_name", "key"))
+unmatched_areas <- alerts %>%
+  filter(is.na(adm3_name)) %>%
+  summarise(.by = c(zone, health_area), alerts = sum(alerts)) %>%
+  arrange(desc(alerts))
+
+#* Confirmed cases ------------------------
+# Same rules as the official table: date = analysis date of result 1, zone =
+# lab counting zone. Health area: residence, else notification.
+cases <- linelist %>%
+  filter(EVD_status == "Confirmed", !is.na(date_lab_result_1), date_lab_result_1 <= data_cutoff) %>%
+  mutate(
+    week_date = floor_date(date_lab_result_1, "week", week_start = 1),
+    use_res = !is.na(adm3_name__res),
+    case_zone = if_else(use_res, adm2_name__res, adm2_name__notif),
+    case_area = if_else(use_res, adm3_name__res, adm3_name__notif)
+  ) %>%
+  filter(case_zone %in% zones)
+
+#* Style ----------------------------------
+col_zone <- c(Butembo = "#257de0", Katwa = "#f47230", Musienene = "#00b894")
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold", size = 12),
+      plot.subtitle = element_text(colour = "#666666"),
+      plot.caption = element_text(colour = "#666666", hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      legend.title = element_blank(),
+      strip.text = element_text(face = "bold", hjust = 0)
+    )
+)
+shade_partial <- function() {
+  if (!partial_week) return(NULL)
+  annotate("rect", xmin = last_week - 3.5, xmax = last_week + 3.5,
+           ymin = -Inf, ymax = Inf, fill = "#efefef")
+}
+partial_caption <- if (partial_week) paste0("Shaded: partial week up to ", format(data_cutoff, "%d %b"), ".") else NULL
+
+# Figure and table numbers, top to bottom
+n_fig <- 0
+fig <- function(txt) {
+  n_fig <<- n_fig + 1
+  paste0("**Figure ", n_fig, ".** ", txt)
+}
+
+# Map with one layer per week: choose the week in the box at the top right.
+# layers: one row per health area and week, with columns adm3_name, group, fill, label
+weekly_map <- function(layers, legend_colors, legend_labels, legend_title) {
+  groups <- unique(layers$group)
+  m <- leaflet(height = 600) %>%
+    addProviderTiles(providers$Esri.WorldGrayCanvas)
+  for (g in groups) {
+    d <- areas_sf %>%
+      inner_join(layers %>% filter(group == g), by = c("adm2_name", "adm3_name"))
+    m <- m %>%
+      addPolygons(data = d, group = g, fillColor = ~fill, fillOpacity = 0.85,
+                  color = "white", weight = 0.8, label = ~lapply(label, htmltools::HTML),
+                  highlightOptions = highlightOptions(weight = 2.5, color = "#191919"))
+  }
+  m %>%
+    addPolygons(data = zones_sf, fill = FALSE, color = "#191919", weight = 2) %>%
+    addLegend("bottomright", colors = legend_colors, labels = legend_labels,
+              title = legend_title, opacity = 0.9) %>%
+    addLayersControl(baseGroups = groups, options = layersControlOptions(collapsed = FALSE))
+}
+week_label <- function(w) {
+  if_else(w == last_week & partial_week,
+          paste0("Week of ", format(w, "%d %b"), " (to ", format(data_cutoff, "%d %b"), ")"),
+          paste0("Week of ", format(w, "%d %b")))
+}
+```
+
+Alert data up to `r format(data_cutoff, "%d %b %Y")`.
+
+::: {.callout-note collapse="true"}
+## Notes on the data
+
+- **Musienene alerts:** the `02_prep_alerts.R` counts the register's columns `v4`/`d5` ("Total"). I used the columns `v2`/`d2` for the alerts.
+- **Health areas** are matched to the geobase by name (`r nrow(unmatched_areas)` area names in the alerts not found, `r sum(unmatched_areas$alerts)` alerts; not on the maps).
+- **Musienene validated/sampled**: to be confirmed, the register has these columns only from W49 (zeros before). The figures show the numbers as they are in the register.
+:::
+
+# Where alerts come from
+
+```{r fig-source}
+#| fig-height: 4.6
+source_week <- alerts %>%
+  filter(week_date %in% weeks_shown) %>%
+  summarise(
+    .by = c(zone, week_date),
+    `Health facility` = sum(alert_source_fosa, na.rm = TRUE),
+    `Active search` = sum(alert_source_ra, na.rm = TRUE),
+    Community = sum(alert_source_comm, na.rm = TRUE),
+    `Point of entry` = sum(alert_source_poc, na.rm = TRUE),
+    total = sum(alerts)
+  ) %>%
+  # Musienene's sources can add up to more than its alerts (carried-over alerts)
+  mutate(`Other / not recorded` = pmax(total - `Health facility` - `Active search` - Community - `Point of entry`, 0)) %>%
+  select(-total) %>%
+  pivot_longer(-c(zone, week_date), names_to = "source", values_to = "n") %>%
+  mutate(source = factor(source, levels = c("Active search", "Community", "Health facility",
+                                            "Point of entry", "Other / not recorded")))
+
+ggplot(source_week, aes(week_date, n, fill = source)) +
+  shade_partial() +
+  geom_col(width = 5.5, colour = "white", linewidth = 0.4) +
+  facet_wrap(~zone, scales = "free_y") +
+  scale_fill_manual(values = c("Active search" = "#257de0", "Community" = "#f47230",
+                               "Health facility" = "#00b894", "Point of entry" = "#ee7fac",
+                               "Other / not recorded" = "#9c9c9c")) +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05))) +
+  scale_x_date(date_labels = "%d %b", date_breaks = "4 weeks") +
+  labs(title = "Number of alerts by source, per week", subtitle = "Scales differ by zone",
+       caption = partial_caption, x = NULL, y = "Alerts per week")
+```
+
+`r fig("Alerts per week by source, Butembo, Katwa and Musienene")`
+
+# Alerts per health area
+
+```{r fig-map-alerts}
+# alerts per day, so the last (partial) week compares with full weeks
+map_weeks <- tail(weeks_shown, 9)
+# every health area of the zones, also those with no alert
+area_week <- st_drop_geometry(areas_sf) %>%
+  distinct(adm2_name, adm3_name) %>%
+  cross_join(tibble(week_date = map_weeks)) %>%
+  left_join(alerts %>%
+              filter(!is.na(adm3_name), week_date %in% map_weeks) %>%
+              summarise(.by = c(zone, adm3_name, week_date), alerts = sum(alerts)) %>%
+              rename(adm2_name = zone),
+            by = c("adm2_name", "adm3_name", "week_date")) %>%
+  mutate(alerts = coalesce(alerts, 0L)) %>%
+  mutate(
+    days = if_else(week_date == last_week, as.numeric(data_cutoff - last_week) + 1, 7),
+    per_day = alerts / days,
+    group = week_label(week_date)
+  )
+breaks <- c(-Inf, 0, 1, 3, 6, 10, Inf)
+labels_bins <- c("0", "<1", "1–2", "3–5", "6–9", "10+")
+cols_bins <- c("#f2f2f2", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e")
+layers <- area_week %>%
+  arrange(desc(week_date)) %>%
+  mutate(
+    fill = cols_bins[cut(per_day, breaks, labels = FALSE, right = FALSE)],
+    fill = if_else(alerts == 0, cols_bins[1], fill),
+    label = paste0("<b>", adm3_name, "</b> (", adm2_name, ")<br>", group,
+                   "<br>Alerts: ", alerts, " (", round(per_day, 1), " per day)")
+  )
+weekly_map(layers, cols_bins, labels_bins, "Alerts per day")
+```
+
+`r fig("Alerts per day per health area, by week. Choose the week at the top right; hover over an area for its numbers")`
+
+
+# From alert to suspected case
+
+```{r fig-steps}
+#| fig-height: 3.4
+#| fig-width: 10
+steps <- alerts %>%
+  summarise(.by = zone, Alerts = sum(alerts), `Validated (suspected)` = sum(validated),
+            `Sampled (of validated)` = sum(sampled)) %>%
+  pivot_longer(-zone, names_to = "step", values_to = "n") %>%
+  filter(!is.na(n)) %>%
+  mutate(
+    .by = zone,
+    base = case_when(step == "Validated (suspected)" ~ n[step == "Alerts"],
+                     step == "Sampled (of validated)" ~ n[step == "Validated (suspected)"],
+                     .default = n),
+    pct = round(100 * n / base),
+    step = factor(step, levels = rev(c("Alerts", "Validated (suspected)", "Sampled (of validated)")))
+  )
+
+ggplot(steps, aes(n, step)) +
+  geom_col(aes(fill = zone), width = 0.62) +
+  geom_text(aes(label = if_else(step == "Alerts", scales::comma(n),
+                                paste0(scales::comma(n), " (", pct, "%)"))),
+            hjust = -0.08, size = 3.1) +
+  facet_wrap(~zone, scales = "free_x") +
+  scale_fill_manual(values = col_zone, guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.45)), labels = scales::label_comma(), n.breaks = 3) +
+  labs(title = "From alert to suspected case, since the start of each register",
+       subtitle = if (has_sampled) "Validated: % of alerts. Sampled: % of validated alerts" else "Validated: % of alerts",
+       x = NULL, y = NULL) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "#e6e6e6"),
+        panel.spacing.x = unit(2.5, "lines"))
+```
+
+`r fig("From alert to suspected case, since the start of each register")` `r if (!has_sampled) "Sampled: needs the sampled column, see \"Extra columns\" at the end." else ""`
+
+```{r fig-steps-week}
+#| fig-height: 4.2
+steps_week <- alerts %>%
+  filter(week_date %in% weeks_shown) %>%
+  summarise(.by = c(zone, week_date), Alerts = sum(alerts), Validated = sum(validated),
+            Sampled = sum(sampled)) %>%
+  pivot_longer(c(Alerts, Validated, Sampled), names_to = "step", values_to = "n") %>%
+  filter(!is.na(n)) %>%
+  mutate(step = factor(step, levels = c("Alerts", "Validated", "Sampled")))
+step_cols <- c(Alerts = "#257de0", Validated = "#f47230", Sampled = "#00b894")
+
+plot_steps <- function(d, title) {
+  ggplot(d, aes(week_date, n, colour = step)) +
+    shade_partial() +
+    geom_line(linewidth = 0.9) +
+    geom_point(size = 1.6) +
+    facet_wrap(~zone, nrow = 1, scales = "free_y") +
+    scale_colour_manual(values = step_cols) +
+    scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA),
+                       expand = expansion(mult = c(0, 0.05))) +
+    scale_x_date(date_labels = "%d %b", date_breaks = "4 weeks") +
+    labs(title = title, subtitle = "Scales differ by zone", caption = partial_caption,
+         x = NULL, y = "Per week")
+}
+plot_steps(steps_week, if (has_sampled) "Alerts, validated and sampled, per week" else "Alerts and validated, per week")
+```
+
+`r fig(if (has_sampled) "Alerts, validated and sampled per week, by zone" else "Alerts and validated alerts per week, by zone")`
+
+```{r fig-valid-sampled, eval = has_sampled}
+#| fig-height: 4.2
+plot_steps(steps_week %>% filter(step != "Alerts"), "Validated and sampled, per week")
+```
+
+`r if (has_sampled) fig("Validated alerts and samples per week, by zone") else ""`
+
+Musienene: validated and sampled are filled in the register only from W49 (zeros before).
+
+# Alerts compared with confirmed cases
+
+```{r fig-map-alerts-cases}
+# Per health area and week: cases (line list) against alerts, with that week's
+# median number of alerts per area as the line between "few" and "many"
+cases_week <- cases %>%
+  filter(week_date %in% map_weeks) %>%
+  count(adm2_name = case_zone, adm3_name = case_area, week_date, name = "cases")
+ac_cols <- c("Cases, few alerts" = "#ec4647", "Cases and many alerts" = "#6a4ce2",
+             "Many alerts, no case" = "#257de0", "Few alerts, no case" = "#d9d9d9")
+ac_layers <- area_week %>%
+  left_join(cases_week, by = c("adm2_name", "adm3_name", "week_date")) %>%
+  mutate(cases = coalesce(cases, 0L)) %>%
+  mutate(.by = week_date, med = median(alerts)) %>%
+  mutate(
+    cat = case_when(cases > 0 & alerts < med ~ "Cases, few alerts",
+                    cases > 0 ~ "Cases and many alerts",
+                    alerts >= med ~ "Many alerts, no case",
+                    .default = "Few alerts, no case"),
+    fill = unname(ac_cols[cat]),
+    label = paste0("<b>", adm3_name, "</b> (", adm2_name, ")<br>", group, "<br><b>", cat, "</b>",
+                   "<br>Confirmed cases: ", cases, "<br>Alerts: ", alerts,
+                   " (median that week: ", med, ")")
+  ) %>%
+  arrange(desc(week_date))
+weekly_map(ac_layers, unname(ac_cols), names(ac_cols), "Cases vs alerts")
+```
+
+`r fig("Alerts compared with confirmed cases per health area, by week")` Each week is classified against that week's median number of alerts per health area. Red: confirmed cases but few alerts. Confirmed cases: date of result 1, area of residence (else notification).
